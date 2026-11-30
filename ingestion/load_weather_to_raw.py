@@ -1,20 +1,11 @@
-import sys
-sys.stdout.reconfigure(encoding="utf-8")
-
 import time
 import requests
 import psycopg2
 from io import StringIO
-from config import (DB_CONFIG, OPEN_METEO_URL, WEATHER_VARIABLES,
-                    WEATHER_START, WEATHER_END)
-
+from ingestion.config import (DB_CONFIG, OPEN_METEO_URL, WEATHER_VARIABLES,
+                              WEATHER_START, WEATHER_END)
 
 def fetch_airport_weather(lat, lon, max_retries=4):
-    """
-    Fetch one airport's full weather window.
-    Retries on connection/timeout errors with exponential backoff.
-    Raises the last exception if all retries fail.
-    """
     params = {
         "latitude": float(lat),
         "longitude": float(lon),
@@ -33,10 +24,9 @@ def fetch_airport_weather(lat, lon, max_retries=4):
                 requests.exceptions.HTTPError) as e:
             if attempt == max_retries:
                 raise
-            wait = 2 ** attempt  # 2, 4, 8 seconds
+            wait = 2 ** attempt
             print(f"    retry {attempt}/{max_retries} after {wait}s: {e}")
             time.sleep(wait)
-
 
 def load_weather():
     conn = psycopg2.connect(**DB_CONFIG)
@@ -70,7 +60,7 @@ def load_weather():
             failed.append((airport_id, str(e)))
             print(f"  FAILED airport {airport_id} after retries: {e}")
 
-        time.sleep(0.5)  # gentle rate limit
+        time.sleep(0.5)
 
     print(f"\nFetched {len(all_rows)} rows from {len(airports) - len(failed)}/{len(airports)} airports")
 
@@ -80,7 +70,6 @@ def load_weather():
             print(f"  {aid}: {err}")
         print("Re-run this script to retry — it truncates and reloads everything, so it's idempotent.")
 
-    # Bulk insert
     buffer = StringIO()
     for row in all_rows:
         buffer.write("\t".join("\\N" if v is None else str(v) for v in row) + "\n")
@@ -104,7 +93,6 @@ def load_weather():
 
     cur.close()
     conn.close()
-
 
 if __name__ == "__main__":
     load_weather()

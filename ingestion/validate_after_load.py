@@ -1,8 +1,5 @@
-import sys
-sys.stdout.reconfigure(encoding="utf-8")
-
 import psycopg2
-from config import DB_CONFIG
+from ingestion.config import DB_CONFIG
 
 EXPECTED = {
     "raw.flights": 608389,

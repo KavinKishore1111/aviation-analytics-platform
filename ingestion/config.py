@@ -1,11 +1,23 @@
 import os
 
-# Database connection (uses .pgpass — no password in code)
+# # Database connection (uses .pgpass — no password in code)
+# DB_CONFIG = {
+#     "dbname": "aviation",
+#     "user": "kavin_postgres",
+#     "host": "localhost",
+#     "port": 5432,
+# }
+# Database connection (uses .pgpass locally; DB_HOST env var for Docker)
+import os
+
+import os
+
 DB_CONFIG = {
     "dbname": "aviation",
     "user": "kavin_postgres",
-    "host": "localhost",
-    "port": 5432,
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "port": os.environ.get("DB_PORT", 5432),
+    "password": os.environ.get("DB_PASSWORD", None),
 }
 
 # Paths

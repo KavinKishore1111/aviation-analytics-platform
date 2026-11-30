@@ -1,0 +1,98 @@
+x-airflow-common:
+  &airflow-common
+  image: apache/airflow:2.9.3
+  environment:
+    &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
+    DB_HOST: ${DB_HOST}
+    DB_PASSWORD: ${DB_PASSWORD}
+    PYTHONPATH: /opt/airflow
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ../ingestion:/opt/airflow/ingestion
+    - ../data:/opt/airflow/data
+    - ../sql:/opt/airflow/sql    # <-- Added to mount your SQL scripts
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    aviation-db:                 # <-- Added dependency
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-airflow-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+
+  # NEW: The actual aviation database container
+  aviation-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: kavin_postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD} 
+      POSTGRES_DB: aviation
+    ports:
+      - "5433:5432" # Exposed to your Windows machine on port 5433
+    volumes:
+      - aviation-db-data:/var/lib/postgresql/data
+      # Automatically runs your SQL scripts when the DB is first created
+      - ../sql/01_create_schemas.sql:/docker-entrypoint-initdb.d/01_schemas.sql
+      - ../sql/02_create_raw_tables.sql:/docker-entrypoint-initdb.d/02_tables.sql
+      - ../sql/03_indexes.sql:/docker-entrypoint-initdb.d/03_indexes.sql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kavin_postgres"]
+      interval: 10s
+      retries: 5
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db init &&
+        airflow users create \
+          --username admin \
+          --firstname Admin \
+          --lastname User \
+          --role Admin \
+          --email admin@example.com \
+          --password admin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-airflow-data:
+  aviation-db-data: # NEW VOLUME for the aviation database
