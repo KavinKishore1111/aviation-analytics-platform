@@ -1,0 +1,12 @@
+aviation:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DB_HOST', 'localhost') }}"
+      user: kavin_postgres
+      password: "{{ env_var('DB_PASSWORD', 'Password') }}"
+      port: 5432
+      dbname: aviation
+      schema: staging
+      threads: 4

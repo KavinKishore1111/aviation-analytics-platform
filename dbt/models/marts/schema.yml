@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dim_airports
+    description: "Dimension table for airports"
+    columns:
+      - name: airport_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_flights
+    description: "Fact table for flight operations and delays"
+    columns:
+      - name: flight_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: origin_airport_id
+        description: "Foreign key to dim_airports"
+        tests:
+          - relationships:
+              to: ref('dim_airports')
+              field: airport_id
+      - name: airline_code
+        tests:
+          - not_null

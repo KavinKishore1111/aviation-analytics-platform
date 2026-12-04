@@ -58,6 +58,23 @@ services:
       test: ["CMD", "pg_isready", "-U", "kavin_postgres"]
       interval: 10s
       retries: 5
+  
+
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-postgres:1.7.4
+    volumes:
+      - ../dbt:/dbt
+      - ../ingestion:/ingestion
+    working_dir: /dbt
+    environment:
+      DB_HOST: aviation-db
+      DB_PASSWORD: ${DB_PASSWORD}
+    command: sleep infinity
+    ports:
+      - "8081:8081"
+    depends_on:
+      aviation-db:
+        condition: service_healthy
 
   airflow-webserver:
     <<: *airflow-common
