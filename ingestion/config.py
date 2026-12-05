@@ -30,8 +30,9 @@ BTS_CSV_PATH = os.path.join(DATA_RAW, "bts_aug2026.csv")
 AIRPORT_MAPPING_PATH = os.path.join(DATA_PROCESSED, "airport_mapping.csv")
 
 # Weather window (locked in Phase 1)
-WEATHER_START = "2025-08-01"
-WEATHER_END = "2026-07-31"
+# Weather window (must match BTS flight data)
+WEATHER_START = "2026-08-01"
+WEATHER_END = "2026-08-31"
 
 # Open-Meteo
 OPEN_METEO_URL = "https://archive-api.open-meteo.com/v1/archive"

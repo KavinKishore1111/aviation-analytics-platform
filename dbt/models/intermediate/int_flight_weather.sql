@@ -16,10 +16,8 @@ joined as (
 
     from flights f
     left join weather w
-        -- Join on airport AND the exact hour
         on f.origin_airport_id = w.airport_id 
-        and f.flight_date = cast(w.weather_hour as date)
-        and f.crs_dep_hour = extract(hour from w.weather_hour)
+        and cast(w.weather_hour as timestamp) = cast(f.flight_date + (f.crs_dep_hour * interval '1 hour') as timestamp)
 )
 
 select * from joined
