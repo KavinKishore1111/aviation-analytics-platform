@@ -62,6 +62,7 @@ services:
 
   dbt:
     image: ghcr.io/dbt-labs/dbt-postgres:1.7.4
+    entrypoint: "" 
     volumes:
       - ../dbt:/dbt
       - ../ingestion:/ingestion
@@ -74,6 +75,21 @@ services:
       - "8081:8081"
     depends_on:
       aviation-db:
+        condition: service_healthy
+
+  metabase:
+    image: metabase/metabase:latest
+    ports:
+      - "3000:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: airflow
+      MB_DB_PORT: 5432
+      MB_DB_USER: airflow
+      MB_DB_PASS: airflow
+      MB_DB_HOST: postgres
+    depends_on:
+      postgres:
         condition: service_healthy
 
   airflow-webserver:
