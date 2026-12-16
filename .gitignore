@@ -38,10 +38,15 @@ dbt/logs/
 dbt/dbt_packages/
 dbt/.user.yml
 
+
 # Airflow
 airflow/logs/
 airflow/__pycache__/
 airflow/.env
+
+
+# Private Notes (Do not commit)
+docs/interview_notes.md
 
 # OS / Editor
 .DS_Store
