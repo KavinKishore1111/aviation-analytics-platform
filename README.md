@@ -54,7 +54,7 @@ An end-to-end, containerized ELT analytics platform for US domestic aviation. In
 |---|---|
 | Phase 1 — Data profiling, airport mapping (352/352), weather PoC | ✅ Complete |
 | Phase 2 — Schema design: raw / staging / marts, 7 constraints, 13 indexes | ✅ Complete |
-| Phase 3 — Python ingestion: 608,389 flights, 352 airports, 3,083,520 weather rows | ✅ Complete |
+| Phase 3 — Python ingestion: 608,389 flights, 352 airports, 261,888 weather rows | ✅ Complete |
 | Phase 4 — Airflow orchestration with dependencies and retries | ✅ Complete |
 | Phase 5 — dbt: staging, intermediate, marts, 6 passing tests | ✅ Complete |
 | Phase 6 — SQL investigations: airline rankings, weather correlation, airports | ✅ Complete |
